@@ -49,22 +49,8 @@ export default function Hero() {
         </motion.div>
 
         <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 items-center flex-1">
-          {/* 3D Cup — above text on mobile, right column on desktop */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, delay: 0.3 }}
-            className="relative w-full h-[240px] sm:h-[320px] lg:h-[600px] order-first lg:order-last"
-          >
-            <Suspense fallback={null}>
-              <CoffeeScene />
-            </Suspense>
-            {/* Bottom fade to blend with section */}
-            <div className="absolute inset-x-0 bottom-0 h-16 lg:h-24 bg-gradient-to-t from-coffee-900 to-transparent pointer-events-none" />
-          </motion.div>
-
-          {/* Left: Title */}
-          <div className="order-last lg:order-first">
+          {/* Texte — toujours en premier (haut sur mobile, gauche sur desktop) */}
+          <div className="lg:order-first">
             <h1 className="font-display text-[clamp(3rem,9vw,8rem)] leading-[0.9] tracking-tight">
               <motion.span
                 initial={{ opacity: 0, y: 80 }}
@@ -135,6 +121,19 @@ export default function Hero() {
               </a>
             </motion.div>
           </div>
+
+          {/* Canvas 3D — toujours en dernier (bas sur mobile, droite sur desktop) */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, delay: 0.3 }}
+            className="relative w-full h-[240px] sm:h-[320px] lg:h-[600px] lg:order-last"
+          >
+            <Suspense fallback={null}>
+              <CoffeeScene />
+            </Suspense>
+            <div className="absolute inset-x-0 bottom-0 h-16 lg:h-24 bg-gradient-to-t from-coffee-900 to-transparent pointer-events-none" />
+          </motion.div>
         </div>
 
         {/* Scroll cue */}

@@ -57,52 +57,49 @@ export default function Testimonials() {
           <span className="italic text-gold">habitués</span>.
         </motion.h2>
 
-        <div className="grid md:grid-cols-2 gap-5 lg:gap-8">
-          {reviews.map((r, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 60 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.7, delay: i * 0.1 }}
-              whileHover={{ y: -6 }}
-              className="relative p-7 md:p-10 rounded-3xl bg-coffee-700/30 border border-gold/10 backdrop-blur-sm"
-            >
-              {/* Quote mark */}
-              <div className="absolute -top-2 -left-2 font-display text-7xl text-gold/30 leading-none select-none">
-                &ldquo;
-              </div>
-
-              {/* Stars */}
-              <div className="flex gap-1 mb-5">
-                {Array.from({ length: r.rating }).map((_, s) => (
-                  <Star
-                    key={s}
-                    size={16}
-                    className="fill-gold text-gold"
-                  />
-                ))}
-              </div>
-
-              <p className="text-cream/80 text-base md:text-lg leading-relaxed mb-8 font-display italic">
-                {r.text}
-              </p>
-
-              <div className="flex items-center gap-3 pt-4 border-t border-gold/10">
-                <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center text-gold font-medium">
-                  {r.name[0]}
+        {/* Ligne swipeable — scroll horizontal sur mobile, grille sur desktop */}
+        <div className="overflow-x-auto pb-4 -mx-6 px-6 lg:mx-0 lg:px-0 scrollbar-hide">
+          <div className="flex gap-5 lg:grid lg:grid-cols-2 lg:gap-8 lg:w-full">
+            {reviews.map((r, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 60 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.7, delay: i * 0.1 }}
+                whileHover={{ y: -6 }}
+                className="relative p-7 md:p-10 rounded-3xl bg-coffee-700/30 border border-gold/10 backdrop-blur-sm flex-shrink-0 w-[78vw] sm:w-[60vw] lg:w-auto"
+              >
+                {/* Quote mark */}
+                <div className="absolute -top-2 -left-2 font-display text-7xl text-gold/30 leading-none select-none">
+                  &ldquo;
                 </div>
-                <div>
-                  <div className="text-cream text-sm font-medium">
-                    {r.name}
+
+                {/* Stars */}
+                <div className="flex gap-1 mb-5">
+                  {Array.from({ length: r.rating }).map((_, s) => (
+                    <Star key={s} size={16} className="fill-gold text-gold" />
+                  ))}
+                </div>
+
+                <p className="text-cream/80 text-base md:text-lg leading-relaxed mb-8 font-display italic">
+                  {r.text}
+                </p>
+
+                <div className="flex items-center gap-3 pt-4 border-t border-gold/10">
+                  <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center text-gold font-medium">
+                    {r.name[0]}
                   </div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-cream/50">
-                    {r.role}
+                  <div>
+                    <div className="text-cream text-sm font-medium">{r.name}</div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-cream/50">
+                      {r.role}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            ))}
+          </div>
         </div>
 
         {/* Trust line */}

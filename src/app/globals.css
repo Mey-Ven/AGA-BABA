@@ -112,6 +112,10 @@ body {
   );
 }
 
+/* Hide scrollbar (swipeable carousels) */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
 /* Mobile touch improvements */
 @media (max-width: 768px) {
   .marquee-track {

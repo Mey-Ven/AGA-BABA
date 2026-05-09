@@ -7,7 +7,7 @@ import {
   ContactShadows,
   PresentationControls,
 } from "@react-three/drei";
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState, useMemo, useEffect } from "react";
 import * as THREE from "three";
 
 // ─────────────────────────────────────────────────────────────────
@@ -45,9 +45,10 @@ function CoffeeCup() {
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame((s) => {
-    if (groupRef.current)
-      groupRef.current.rotation.y =
-        Math.sin(s.clock.elapsedTime * 0.28) * 0.1;
+    if (!groupRef.current) return;
+    const t = s.clock.elapsedTime;
+    groupRef.current.rotation.y = t * 0.28;                   // spin horizontal continu
+    groupRef.current.rotation.x = Math.sin(t * 0.18) * 0.3;  // balancement vertical doux
   });
 
   // Profil de révolution : points (rayon, y) de bas en haut
@@ -155,18 +156,35 @@ function CoffeeCup() {
         />
       </mesh>
 
-      {/* ── Anse ── */}
+      {/* ── Anse — rotation Z pour un D vertical sur le côté droit ── */}
+      {/*
+        ┌─ COMMENT AJUSTER L'ESPACE ENTRE L'ANSE ET LA TASSE ─────────┐
+        │  position={[X,  Y,  0]}                                      │
+        │            ↑                                                  │
+        │   Augmenter X → anse plus loin de la tasse                   │
+        │   Diminuer  X → anse plus proche (coller à la paroi)         │
+        │                                                               │
+        │  torusGeometry args={[R, tube, ...]}                         │
+        │                       ↑    ↑                                  │
+        │   R    → rayon de l'arc (taille du D)                        │
+        │   tube → épaisseur du fil de l'anse                          │
+        │                                                               │
+        │  Règle : gap ≈ X − rayon_paroi_tasse(y) − tube              │
+        │  Paroi tasse à y≈0  →  x ≈ 0.59                             │
+        │  Donc X = 0.69 donne gap ≈ 0.05 (quasi collé)               │
+        └──────────────────────────────────────────────────────────────┘
+      */}
       <mesh
-        position={[0.78, 0.02, 0]}
-        rotation={[Math.PI / 2, 0, 0]}
+        position={[0.58, -0.02, 0]}
+        rotation={[0, 0, -Math.PI / 2]}
         castShadow
       >
-        <torusGeometry args={[0.26, 0.052, 12, 32, Math.PI]} />
+        <torusGeometry args={[0.27, 0.052, 12, 32, Math.PI]} />
         <meshStandardMaterial color={darkBrown} roughness={0.15} metalness={0.65} />
       </mesh>
       {/* Accent doré anse */}
-      <mesh position={[0.78, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.26, 0.056, 4, 32, Math.PI * 0.14]} />
+      <mesh position={[0.58, -0.02, 0]} rotation={[0, 0, -Math.PI / 2]}>
+        <torusGeometry args={[0.27, 0.057, 4, 32, Math.PI * 0.14]} />
         <meshStandardMaterial color={goldColor} roughness={0.1} metalness={0.95} />
       </mesh>
 
@@ -200,17 +218,9 @@ function CupScene() {
         castShadow
       />
 
-      {/* PresentationControls sans global → seul l'objet bouge, pas la caméra */}
-      <PresentationControls
-        polar={[-0.15, 0.25]}
-        azimuth={[-0.4, 0.4]}
-        config={{ mass: 2, tension: 400 }}
-        snap={{ mass: 4, tension: 300 }}
-      >
-        <Float speed={1.4} rotationIntensity={0.08} floatIntensity={0.18}>
-          <CoffeeCup />
-        </Float>
-      </PresentationControls>
+      <Float speed={1.4} rotationIntensity={0} floatIntensity={0.18}>
+        <CoffeeCup />
+      </Float>
 
       <ContactShadows
         position={[0, -1.55, 0]}
@@ -376,11 +386,19 @@ function BeansScene() {
 export default function CoffeeScene() {
   const [scene, setScene] = useState<"cup" | "beans">("cup");
 
+  // Bascule automatique toutes les 6 secondes
+  useEffect(() => {
+    const id = setInterval(
+      () => setScene((s) => (s === "cup" ? "beans" : "cup")),
+      6000
+    );
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <div className="relative w-full h-full">
       <Canvas
         shadows
-        // Caméra légèrement à droite (anse visible) + hauteur des yeux (soucoupe vue de côté)
         camera={{ position: [0.6, 0.1, 4.2], fov: 40 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: true }}
@@ -389,28 +407,18 @@ export default function CoffeeScene() {
         {scene === "cup" ? <CupScene /> : <BeansScene />}
       </Canvas>
 
-      {/* ── Boutons de bascule ── */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1 p-1 rounded-full bg-coffee-900/80 backdrop-blur-sm border border-gold/20 z-10">
-        <button
-          onClick={() => setScene("cup")}
-          className={`px-4 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-widest transition-all duration-300 ${
-            scene === "cup"
-              ? "bg-gold text-coffee-900 shadow-sm"
-              : "text-cream/50 hover:text-cream"
-          }`}
-        >
-          ☕ Tasse
-        </button>
-        <button
-          onClick={() => setScene("beans")}
-          className={`px-4 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-widest transition-all duration-300 ${
-            scene === "beans"
-              ? "bg-gold text-coffee-900 shadow-sm"
-              : "text-cream/50 hover:text-cream"
-          }`}
-        >
-          ✦ Grains
-        </button>
+      {/* Indicateur discret — deux points */}
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+        {(["cup", "beans"] as const).map((s) => (
+          <span
+            key={s}
+            className={`block rounded-full transition-all duration-500 ${
+              scene === s
+                ? "w-5 h-1.5 bg-gold"
+                : "w-1.5 h-1.5 bg-cream/25"
+            }`}
+          />
+        ))}
       </div>
     </div>
   );
